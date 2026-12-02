@@ -86,6 +86,6 @@ The model may misinterpret a question; check the optional generated SQL.
 
 app.py: Flask API and MySQL connection
 query_engine.py: plain-language parser, optional local model, secure SQL builder
-frontend/: HTML, CSS and JavaScript
+public/: HTML, CSS and JavaScript
 database.sql: unchanged original MySQL script
 test_query_engine.py: automated tests (python -m unittest -v)

@@ -15,7 +15,7 @@ function queryResult(){
  if(queryState.loading)return '<div class="panel query-result"><div class="query-heading"><h3>Query result</h3></div><div class="query-empty">Running your request against MySQL…</div></div>';
  const r=queryState.result;
  if(!r)return '<div class="panel query-result"><div class="query-heading"><div><h3>Query result</h3><p>MySQL result set</p></div></div><div class="query-empty"><div class="empty-table-icon">▤</div><strong>No query run yet</strong><p>Enter a request above and select Run query.</p></div></div>';
- return '<div class="panel query-result"><div class="query-heading"><div><h3>Query result</h3><p>'+r.row_count+' row'+(r.row_count===1?'':'s')+' returned · MySQL</p></div><button class="secondary" onclick="downloadQuery()">Export CSV</button></div>'+
+ return '<div class="panel query-result"><div class="query-heading"><div><h3>Query result</h3><p>'+r.row_count+' row'+(r.row_count===1?'':'s')+' returned · '+(r.engine==='sqlite'?'SQLite':'MySQL')+'</p></div><button class="secondary" onclick="downloadQuery()">Export CSV</button></div>'+
  '<div class="tablebox"><table class="query-table"><thead><tr><th>#</th>'+r.columns.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+
  (r.rows.length?r.rows.map((row,i)=>'<tr><td>'+(i+1)+'</td>'+row.map(v=>'<td>'+ (v===null?'<span class="null-value">NULL</span>':esc(v))+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+(r.columns.length+1)+'" class="empty">No matching rows.</td></tr>')+
  '</tbody></table></div>'+(r.truncated?'<div class="table-foot">First 1,000 rows shown. Narrow your request for more specific results.</div>':'')+
@@ -26,7 +26,7 @@ async function refreshQuerySchema(){
  try{
  const response=await fetch('/api/query/schema',{cache:'no-store'}), result=await response.json();
  if(!response.ok)throw Error(result.error||'MySQL could not connect.');
- queryState.schema=result.tables;queryState.ollama=result.ollama;queryState.connection='Connected to MySQL';
+ queryState.schema=result.tables;queryState.ollama=result.ollama;queryState.connection=result.engine==='sqlite'?'Live Demo (SQLite)':'Connected to MySQL';
  }catch(e){queryState.schema=null;queryState.connection='Not connected';}
  if(page==='query')render();
 }
@@ -39,7 +39,7 @@ async function runNaturalQuery(){
  if(!response.headers.get("content-type")?.includes("application/json"))throw Error("The local query API is unavailable. Start app.py in Terminal and open its local URL.");
  const result=await response.json();
  if(!response.ok)throw Error(result.error||'Query failed.');
- queryState.result=result;queryState.connection='Connected to MySQL';
+ queryState.result=result;queryState.connection=result.engine==='sqlite'?'Live Demo (SQLite)':'Connected to MySQL';
  }catch(e){queryState.error=e.message==='Failed to fetch'?'Cannot reach the local Flask server. Open http://127.0.0.1:5000 after starting app.py.':e.message;}
  finally{queryState.loading=false;if(page==='query')render();}
 }
